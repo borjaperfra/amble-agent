@@ -10,6 +10,7 @@ import { buildMatchingProfile } from './profile'
 import { storedRoleQuery } from './role-query'
 import { currentMatchKey, placeFit } from './run'
 import { estimatedShort, estimatesFor } from '../salary/estimate'
+import { salaryRequired } from '../salary/required'
 
 // How offers reach a person: a few at a time, never all the reader found.
 // Thirty offers on the first visit read as a list to sift, not as a Rep that
@@ -146,7 +147,9 @@ export function waitingToRelease(candidateId: string, released: Set<string> = re
   // Estimated below their floor, publishing none: set aside, not released (#20).
   const estimates = estimatesFor(waiting.filter((item) => !item.salary).map((item) => item.opportunityId))
   const floor = query?.salaryFloor ?? null
-  const due = waiting.filter((item) => item.salary || !estimatedShort(estimates.get(item.opportunityId), floor))
+  // Publishing none, when they want only offers that publish one: never released.
+  const onlyWithSalary = salaryRequired(candidateId)
+  const due = waiting.filter((item) => item.salary || (!onlyWithSalary && !estimatedShort(estimates.get(item.opportunityId), floor)))
   return due.sort(
     (a, b) =>
       Number(b.fits) - Number(a.fits) || a.against - b.against || a.near - b.near || Number(b.fresh) - Number(a.fresh) || Number(b.salary) - Number(a.salary) || b.publishedAt.localeCompare(a.publishedAt),

@@ -1,3 +1,4 @@
+import { salaryRequired } from '../salary/required'
 import {
   candidateById,
   decideRevealedPreference,
@@ -62,6 +63,8 @@ export interface RulesView {
     floor: { amount: number; currency: string } | null
     // Countries beyond their region they asked for offers from.
     openTo: string[]
+    // Only offers that publish a salary (salary/required.ts).
+    salaryRequired: boolean
   }
 }
 
@@ -122,6 +125,7 @@ function aboutOf(candidateId: string): RulesView['about'] {
     languagesStated: languages !== null,
     floor: query?.salaryFloor ? { amount: query.salaryFloor.amount, currency: query.salaryFloor.currency } : null,
     openTo: profile.stated.openTo ?? [],
+    salaryRequired: salaryRequired(candidateId),
   }
 }
 

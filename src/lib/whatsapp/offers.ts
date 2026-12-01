@@ -469,6 +469,7 @@ export type Awaiting =
 export type ProfileChange =
   | { type: 'name'; name: string }
   | { type: 'language'; locale: Locale }
+  | { type: 'salary_required'; on: boolean }
   // What their correction makes untrue, and their words.
   | { type: 'retract'; items: { evidenceId: string; reason: string }[]; words: string }
 

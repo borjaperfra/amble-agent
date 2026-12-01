@@ -104,6 +104,14 @@ export function deleteAccount(candidateId: string): void {
     db.prepare('UPDATE invitations SET inviter_id = NULL WHERE inviter_id = ?').run(candidateId)
     db.prepare('UPDATE invitations SET accepted_by = NULL WHERE accepted_by = ?').run(candidateId)
     if (email) db.prepare('DELETE FROM login_codes WHERE email = ?').run(email)
+    // Let in from the site's waitlist: the address it was let in by, and the
+    // invitation it came with, go too (the site keeps its own list, read only here).
+    if (email) {
+      const normalized = email.trim().toLowerCase()
+      const invite = db.prepare('SELECT invitation_id FROM waitlist_invites WHERE email = ?').get(normalized) as { invitation_id: string } | undefined
+      db.prepare('DELETE FROM waitlist_invites WHERE email = ?').run(normalized)
+      if (invite) db.prepare('DELETE FROM invitations WHERE id = ? AND inviter_id IS NULL').run(invite.invitation_id)
+    }
     // The account first: what is append-only while it exists can then go.
     db.prepare('DELETE FROM candidates WHERE id = ?').run(candidateId)
     for (const table of candidateTables()) db.prepare(`DELETE FROM ${table} WHERE candidate_id = ?`).run(candidateId)

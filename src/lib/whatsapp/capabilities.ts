@@ -143,6 +143,13 @@ export const CHAT_CAPABILITIES: readonly Capability[] = [
     actions: ['pause_search', 'resume_search'],
   },
   {
+    id: 'salary_required',
+    does: 'Show them only offers that publish a salary, when they ask ("no quiero ofertas sin salario"): set "action" to {"type": "require_salary", "on": true} and ask it as a question in a line ("¿Te enseño solo ofertas que publiquen salario?"); {"on": false} to show offers without one again. They get buttons to confirm, so never say it is done. It is on when onlyOffersWithSalary is true: if it is already as they want, say so in a line and set no action. Never as a rule in "preference": a rule cannot set an offer aside for what it does not say.',
+    channels: EVERYWHERE,
+    actions: ['require_salary'],
+    page: 'yourRules',
+  },
+  {
     id: 'unsubscribe',
     does: 'Take them out of amble ("darse de baja") when they want to stop using it altogether, not only for a while: set "action" to {"type": "delete_account"} and ask in a line whether to take them out, saying it deletes their account and everything in it and cannot be undone; if what they want might only be a break from messages, say in the same line that pausing the search is there too. It applies only when they confirm: they get buttons, so do not ask them to type yes or explain the buttons, and never say it is done: amble says goodbye itself, here and by email.',
     channels: CHAT,
@@ -306,6 +313,7 @@ export const ACTION_CAPABILITY: Record<AgentActionType, string> = {
   pause_search: 'pause_search',
   resume_search: 'pause_search',
   delete_account: 'unsubscribe',
+  require_salary: 'salary_required',
   profile_note: 'profile_note',
   profile_correction: 'profile_note',
   read_link: 'read_link',

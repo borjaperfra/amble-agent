@@ -20,7 +20,7 @@ import { answerPreference, parsePreferencePayload, proposePreference } from './p
 import { answerRuleAsk, parseRuleAskPayload } from './rule-asks'
 import { getMatch } from '../db/matching'
 import { readNo } from '../pipeline/learn-from-no'
-import { answerProfile, parseProfilePayload, proposeCorrection, proposeLanguage, proposeName, takeGap, takeNote } from './profile'
+import { answerProfile, parseProfilePayload, proposeCorrection, proposeLanguage, proposeName, proposeSalaryRequired, takeGap, takeNote } from './profile'
 import { documentName, isDocument, takeDocument, takeLink, type SentAttachment } from './documents'
 import { isMaliciousLink } from '../net/reputation'
 import type { RawOpportunity } from '../sourcing/types'
@@ -424,6 +424,8 @@ async function answerWords(
     // A new name, or their language: proposed with its own buttons, and
     // only when it would change something.
     buttons = proposeName(candidate.id, answer.action.name)
+  } else if (answer.action?.type === 'require_salary') {
+    buttons = proposeSalaryRequired(candidate.id, answer.action.on)
   } else if (answer.action?.type === 'set_language') {
     buttons = proposeLanguage(candidate.id, answer.action.language)
   } else if (
