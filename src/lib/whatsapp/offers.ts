@@ -460,6 +460,8 @@ export type Awaiting =
   // Pausing the search, or resuming it, proposed by the agent on their word
   // and waiting for a yes on its own buttons.
   | { kind: 'pause'; id: string; pause: boolean; until: string; checkIn?: string | null }
+  // Leaving amble, proposed by the agent on their word (unsubscribe.ts).
+  | { kind: 'unsubscribe'; id: string; until: string }
   // A change to their map or their account (profile.ts), on their word and
   // waiting for a yes on its own buttons.
   | { kind: 'profile'; id: string; change: ProfileChange; until: string }

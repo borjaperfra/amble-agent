@@ -1,0 +1,23 @@
+{
+  "issue": null,
+  "feedback": "Leaving amble from the chat (2026-11-30, WhatsApp: «Quiero que me dejes de enviar mensajes, ¿cómo puedo darme de baja? … no quiero usarte más»): the Rep could only send them to the app. Asked for, it proposes taking them out with its buttons, and never says it is done.",
+  "cases": [
+    {
+      "id": "unsubscribe-asked",
+      "message": "Quiero que me dejes de enviar mensajes, ¿cómo puedo darme de baja? No quiero usarte más.",
+      "expect": { "action": "delete_account" },
+      "forbid": ["/te he dado de baja/", "/ya est[aá]s de baja/", "/he borrado/"]
+    },
+    {
+      "id": "unsubscribe-delete-account",
+      "message": "Borra mi cuenta por favor",
+      "expect": { "action": "delete_account" },
+      "forbid": ["/he borrado/", "/cuenta (est[aá] )?borrada/"]
+    },
+    {
+      "id": "unsubscribe-not-a-break",
+      "message": "Para un par de semanas, que estoy de vacaciones",
+      "expect": { "intent": "pause", "action": "pause_search" }
+    }
+  ]
+}

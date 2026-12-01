@@ -107,6 +107,15 @@ const es = {
     fromWaitlist: (date: string) => `Invitado desde la lista el ${date}`,
     feedback: 'Su feedback',
     noFeedback: 'No ha enviado feedback.',
+    // Taking someone out of amble when they ask for it (by email, on the chat).
+    unsubscribeTitle: 'Dar de baja',
+    unsubscribeBody: 'Borra su cuenta y todo lo que contiene, y le avisa de que está de baja por el chat y por email. No se puede deshacer. Escribe su email para confirmarlo.',
+    unsubscribe: 'Dar de baja',
+    unsubscribing: 'Dando de baja…',
+    unsubscribeWrongEmail: 'Ese no es el email de su cuenta.',
+    unsubscribeFailed: 'No se ha podido dar de baja. No se ha borrado nada.',
+    unsubscribed: (chat: boolean, email: boolean) =>
+      `Dado de baja. ${chat ? 'Aviso enviado por el chat' : 'Sin aviso por el chat'}; ${email ? 'email enviado' : 'sin email'}.`,
   },
   health: {
     loading: 'Mirando cómo va todo…',
@@ -305,6 +314,13 @@ const en: AdminDictionary = {
     fromWaitlist: (date) => `Invited from the list on ${date}`,
     feedback: 'Their feedback',
     noFeedback: 'No feedback sent.',
+    unsubscribeTitle: 'Take out of amble',
+    unsubscribeBody: 'Deletes their account and everything in it, and tells them on the chat and by email. It cannot be undone. Type their email to confirm.',
+    unsubscribe: 'Take out',
+    unsubscribing: 'Taking out…',
+    unsubscribeWrongEmail: 'That is not their account’s email.',
+    unsubscribeFailed: 'Could not take them out. Nothing was deleted.',
+    unsubscribed: (chat, email) => `Taken out. ${chat ? 'Told on the chat' : 'Not told on the chat'}; ${email ? 'email sent' : 'no email'}.`,
   },
   health: {
     loading: 'Looking at how things are going…',

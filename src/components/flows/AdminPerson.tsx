@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import Header from '@/components/Header'
 import { useI18n } from '@/components/I18nProvider'
+import { postJson } from '@/components/api'
 import AdminFeedbackList from '@/components/flows/AdminFeedbackList'
 import type { AdminFeedbackItem } from '@/lib/admin/feedback-triage'
 import { adminDictionaries } from '@/lib/i18n/dictionaries/admin'
@@ -25,6 +26,22 @@ export default function AdminPerson({ person, feedback: initial }: { person: Adm
   const a = adminDictionaries[locale]
   const p = a.person
   const [feedback, setFeedback] = useState(initial)
+  const [email, setEmail] = useState('')
+  const [state, setState] = useState<'idle' | 'working' | 'done'>('idle')
+  const [message, setMessage] = useState<string | null>(null)
+
+  async function unsubscribe() {
+    setMessage(null)
+    setState('working')
+    const { ok, data } = await postJson<{ chat?: boolean; email?: boolean }>(`/api/admin/people/${encodeURIComponent(person.id)}`, { action: 'unsubscribe', email })
+    if (ok) {
+      setState('done')
+      setMessage(p.unsubscribed(data.chat === true, data.email === true))
+      return
+    }
+    setState('idle')
+    setMessage(data.error === 'email' ? p.unsubscribeWrongEmail : p.unsubscribeFailed)
+  }
   const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 
   return (
@@ -67,6 +84,34 @@ export default function AdminPerson({ person, feedback: initial }: { person: Adm
           <p className={styles.note}>{p.noFeedback}</p>
         ) : (
           <AdminFeedbackList items={feedback} onChange={setFeedback} linkPeople={false} />
+        )}
+
+        {person.role !== 'owner' && (
+          <>
+            <h2 className={styles.section}>{p.unsubscribeTitle}</h2>
+            {state !== 'done' && (
+              <>
+                <p className={styles.note}>{p.unsubscribeBody}</p>
+                <form
+                  className={styles.actions}
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    void unsubscribe()
+                  }}
+                >
+                  <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder={person.email ?? ''} aria-label="Email" required />
+                  <button type="submit" className="btn" disabled={state === 'working' || email.trim() === ''}>
+                    {state === 'working' ? p.unsubscribing : p.unsubscribe}
+                  </button>
+                </form>
+              </>
+            )}
+            {message && (
+              <p className={state === 'done' ? styles.note : styles.error} role="status">
+                {message}
+              </p>
+            )}
+          </>
         )}
       </main>
     </>

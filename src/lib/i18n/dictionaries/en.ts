@@ -522,17 +522,28 @@ export const en = {
     downloadTitle: 'Take it with you',
     downloadBody: 'A file with everything we keep: what you shared and answered, what I learned about you, what I listen for and every offer I read for you.',
     download: 'Download my data',
-    deleteTitle: 'Delete your account',
-    deleteBody: 'I delete your account and everything in it: your documents, your map, what I listen for and your applications. It cannot be undone. Backups keep it for 7 days, and then it is gone from them too. Type your email to confirm.',
+    deleteTitle: 'Leave amble',
+    deleteBody: 'I stop writing to you and delete your account and everything in it: your documents, your map, what I listen for and your applications. It cannot be undone. Backups keep it for 7 days, and then it is gone from them too. Type your email to confirm.',
     ownerCannot: 'The owner’s account is not deleted from here.',
     emailLabel: 'Your email',
     emailPlaceholder: 'you@email.com',
-    delete: 'Delete my account',
+    delete: 'Leave amble',
     deleting: 'Deleting…',
     wrongEmail: 'That is not your account’s email.',
     deleteFailed: 'I could not delete it. Nothing was deleted: try again.',
-    deletedTitle: 'Your account has been deleted.',
-    deletedLead: 'Everything I had about you is gone. Thank you for trying amble.',
+    deletedTitle: 'You have left amble.',
+    deletedLead: 'Your account is deleted and everything I had about you is gone. I won’t write to you again. Thank you for trying amble.',
+    // The goodbye, on the chat and by email, once the account is gone.
+    goodbyeChat: 'Done: you have left amble. I deleted your account and everything I had about you, and I won’t write to you again. Thank you for trying it.',
+    goodbyeEmailSubject: 'You have left amble',
+    goodbyeEmail: (name: string | null) =>
+      `Hi${name ? ` ${name}` : ''},
+
+You have left amble. I deleted your account and everything in it: your documents, your map, what I listened for and your applications. I won’t write to you again, by email or on the chat.
+
+Backups keep it for 7 days; then it is gone from them too.
+
+Thank you for trying amble.`,
   },
   whatsapp: {
     // What they send to link it. The code is what matters; the rest is theirs.
@@ -751,6 +762,12 @@ From then on I’ll write to you in whichever app you last wrote to me from.`,
     resumeKept: 'OK, it stays paused. When you want to pick it up again, tell me.',
     pauseExpiredPaused: 'I no longer have that pending. The search is still paused; if you want to resume it, tell me.',
     pauseExpiredRunning: 'I no longer have that pending. I’m still searching; if you want to pause it, tell me.',
+    // Leaving amble from the chat: only a yes on its buttons does it.
+    unsubscribeButtons: { yes: 'Yes, I’m leaving', no: 'No, I’ll stay' },
+    unsubscribeKept: 'OK, you’re still in. If you only want me to stop writing for a while, I can pause the search.',
+    unsubscribeExpired: 'I no longer have that pending. If you want to leave amble, tell me again.',
+    unsubscribeOwner: 'The owner’s account can’t leave from here.',
+    unsubscribeFailed: 'I couldn’t take you out. Nothing was deleted: try again in a while.',
     tapExpired: 'I no longer have that at hand. Tell me what you need and we’ll look at it.',
     // "Not now" on a template.
     templateNotNow: 'OK, no problem. I’m here whenever you want.',

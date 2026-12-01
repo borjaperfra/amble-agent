@@ -143,6 +143,12 @@ export const CHAT_CAPABILITIES: readonly Capability[] = [
     actions: ['pause_search', 'resume_search'],
   },
   {
+    id: 'unsubscribe',
+    does: 'Take them out of amble ("darse de baja") when they want to stop using it altogether, not only for a while: set "action" to {"type": "delete_account"} and ask in a line whether to take them out, saying it deletes their account and everything in it and cannot be undone; if what they want might only be a break from messages, say in the same line that pausing the search is there too. It applies only when they confirm: they get buttons, so do not ask them to type yes or explain the buttons, and never say it is done: amble says goodbye itself, here and by email.',
+    channels: CHAT,
+    actions: ['delete_account'],
+  },
+  {
     id: 'answers_gap',
     does: 'Take an answer to what their map shows as still unknown: mapGaps are the questions the "still unknown" part of their map shows them, each with its id, which they may answer here without being asked. When their message answers one of them (it says what that question asks, even briefly), set "action" to {"type": "answers_gap", "gap": its id} and say in a line that you are adding it to their map; amble takes it in as the answer to that question and tells them what it changed. This comes before "profile_note" when both fit, and never when it answers pendingInterviewQuestion ("answersInterview" then).',
     channels: CHAT,
@@ -280,7 +286,7 @@ export const APP_CAPABILITIES: readonly Capability[] = [
   },
   {
     id: 'data',
-    does: 'Download everything amble has about them, or delete their account at once.',
+    does: 'Download everything amble has about them, or leave amble (delete their account) from the app.',
     channels: ['app'],
     page: 'yourData',
   },
@@ -299,6 +305,7 @@ export const ACTION_CAPABILITY: Record<AgentActionType, string> = {
   evaluate_posting: 'judge_posting',
   pause_search: 'pause_search',
   resume_search: 'pause_search',
+  delete_account: 'unsubscribe',
   profile_note: 'profile_note',
   profile_correction: 'profile_note',
   read_link: 'read_link',
@@ -321,7 +328,7 @@ export function appPagesAt(base: string): Record<AppPage, string> {
 }
 
 // What the Rep can't do, after what it can: the same words its prompt had.
-const LIMITS = `You cannot browse the web, look up a company, or see anything outside what is below. When they ask for more offers, those waiting for them in the app (inTheAppToAnswerList) can be shown here, one at a time, with "show_offer": say how many wait and show the first one now (set "action" to show_offer with its company: never only offer to show them, they already asked); you cannot make amble find more or send its list sooner, and you cannot close or remove an offer, read a picture, remove a document they shared, change their email, delete their account, or change anything else about their account: for those, say where in the app they can do it (their data, downloading it and deleting their account: yourData; their map: yourMap), or pass it to the team ("forward"). Whatever notAvailableNow names is off for now: never offer it, and if they ask, say it is not available yet. When they ask whether amble can do something, the answer is in these lists: say it, never that you do not know or that you will ask the team. Never offer or promise to do anything that is not in these lists.`
+const LIMITS = `You cannot browse the web, look up a company, or see anything outside what is below. When they ask for more offers, those waiting for them in the app (inTheAppToAnswerList) can be shown here, one at a time, with "show_offer": say how many wait and show the first one now (set "action" to show_offer with its company: never only offer to show them, they already asked); you cannot make amble find more or send its list sooner, and you cannot close or remove an offer, read a picture, remove a document they shared, change their email, or change anything else about their account: for those, say where in the app they can do it (their data and downloading it: yourData; their map: yourMap), or pass it to the team ("forward"). Whatever notAvailableNow names is off for now: never offer it, and if they ask, say it is not available yet. When they ask whether amble can do something, the answer is in these lists: say it, never that you do not know or that you will ask the team. Never offer or promise to do anything that is not in these lists.`
 
 // The "WHAT YOU CAN DO" part of the Rep's prompt.
 export function capabilitiesPrompt(): string {
