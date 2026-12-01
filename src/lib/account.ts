@@ -1,6 +1,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { closeApplicationsOf } from './apply/browser'
+import { sendEmail } from './auth/email'
+import { reachOf } from './channel/reach'
 import { DATA_DIRECTORY, getDb } from './db/db'
+import { getCandidate } from './db/repo'
+import { candidateLocale } from './i18n/candidate'
+import { dictionaries } from './i18n/dictionaries'
 
 // A person's data, all of it, for the rights the privacy policy promises
 // (GDPR arts. 15, 17 and 20): a copy they can take, and an account that goes
@@ -120,4 +126,41 @@ export function deleteAccount(candidateId: string): void {
     }
   }
   for (const folder of ['files', 'applications']) fs.rmSync(path.join(DATA_DIRECTORY, folder, candidateId), { recursive: true, force: true })
+}
+
+// Leaving amble ("darse de baja"), from the app, from the chat or by the
+// owner when someone asks: the account goes as deleteAccount takes it, and
+// then they are told it is done, on the chat they use and by email, so the
+// last thing amble writes is that it will not write again. Where to write is
+// read before the account goes, since it goes with it. A goodbye that fails
+// does not bring the account back.
+export async function closeAccount(candidateId: string): Promise<{ chat: boolean; email: boolean }> {
+  const candidate = getCandidate(candidateId)
+  if (!candidate) return { chat: false, email: false }
+  const t = dictionaries[candidateLocale(candidate)].data
+  const reach = reachOf(candidateId)
+  const email = candidate.email
+  // A form of theirs still open in a browser (in the cloud, with their answers) closes first.
+  await closeApplicationsOf(candidateId)
+  deleteAccount(candidateId)
+
+  const sent = { chat: false, email: false }
+  // Past WhatsApp's 24 hours, as a utility message; the shared test number has none.
+  if (reach && (reach.open || !reach.sandbox)) {
+    try {
+      await reach.send({ text: t.goodbyeChat, utility: !reach.open, idempotencyKey: `goodbye:${candidateId}` })
+      sent.chat = true
+    } catch (error) {
+      console.error('[amble] goodbye on the chat failed:', error instanceof Error ? error.message : error)
+    }
+  }
+  if (email) {
+    try {
+      await sendEmail({ to: email, subject: t.goodbyeEmailSubject, text: t.goodbyeEmail(candidate.name), idempotencyKey: `goodbye:${candidateId}` })
+      sent.email = true
+    } catch (error) {
+      console.error('[amble] goodbye email failed:', error instanceof Error ? error.message : error)
+    }
+  }
+  return sent
 }

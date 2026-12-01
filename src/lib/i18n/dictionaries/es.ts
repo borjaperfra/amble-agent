@@ -522,17 +522,28 @@ export const es: Dictionary = {
     downloadTitle: 'Llévatelo',
     downloadBody: 'Un archivo con todo lo que guardamos: lo que compartiste y respondiste, lo que he aprendido de ti, lo que escucho por ti y cada oferta que he leído por ti.',
     download: 'Descargar mis datos',
-    deleteTitle: 'Borrar tu cuenta',
-    deleteBody: 'Borro tu cuenta y todo lo que contiene: tus documentos, tu mapa, lo que escucho por ti y tus candidaturas. No se puede deshacer. Las copias de seguridad lo conservan 7 días y después desaparece también de ellas. Escribe tu email para confirmarlo.',
+    deleteTitle: 'Darte de baja',
+    deleteBody: 'Te doy de baja: dejo de escribirte y borro tu cuenta con todo lo que contiene: tus documentos, tu mapa, lo que escucho por ti y tus candidaturas. No se puede deshacer. Las copias de seguridad lo conservan 7 días y después desaparece también de ellas. Escribe tu email para confirmarlo.',
     ownerCannot: 'La cuenta del propietario no se borra desde aquí.',
     emailLabel: 'Tu email',
     emailPlaceholder: 'tu@email.com',
-    delete: 'Borrar mi cuenta',
+    delete: 'Darme de baja',
     deleting: 'Borrando…',
     wrongEmail: 'Ese no es el email de tu cuenta.',
     deleteFailed: 'No he podido borrarla. No se ha borrado nada: vuelve a probar.',
-    deletedTitle: 'Tu cuenta se ha borrado.',
-    deletedLead: 'Todo lo que tenía de ti ya no está. Gracias por probar amble.',
+    deletedTitle: 'Te has dado de baja.',
+    deletedLead: 'Tu cuenta está borrada y todo lo que tenía de ti ya no está. No te volveré a escribir. Gracias por probar amble.',
+    // The goodbye, on the chat and by email, once the account is gone.
+    goodbyeChat: 'Hecho: te he dado de baja de amble. He borrado tu cuenta y todo lo que tenía de ti, y no te volveré a escribir. Gracias por probarlo.',
+    goodbyeEmailSubject: 'Te has dado de baja de amble',
+    goodbyeEmail: (name: string | null) =>
+      `Hola${name ? `, ${name}` : ''}:
+
+Te he dado de baja de amble. He borrado tu cuenta y todo lo que contenía: tus documentos, tu mapa, lo que escuchaba por ti y tus candidaturas. No te volveré a escribir, ni por email ni por chat.
+
+Las copias de seguridad lo conservan 7 días; después desaparece también de ellas.
+
+Gracias por probar amble.`,
   },
   whatsapp: {
     // What they send to link it. The code is what matters; the rest is theirs.
@@ -748,6 +759,12 @@ Desde entonces te escribo en la app donde me hayas escrito por última vez.`,
     resumeKept: 'Vale, sigue en pausa. Cuando quieras retomarla, dímelo.',
     pauseExpiredPaused: 'Eso ya no lo tengo pendiente. La búsqueda sigue en pausa; si quieres reactivarla, dímelo.',
     pauseExpiredRunning: 'Eso ya no lo tengo pendiente. Sigo buscando; si quieres pausarla, dímelo.',
+    // Leaving amble from the chat: only a yes on its buttons does it.
+    unsubscribeButtons: { yes: 'Sí, darme de baja', no: 'No, me quedo' },
+    unsubscribeKept: 'Vale, no te doy de baja. Si lo que quieres es que deje de escribirte un tiempo, puedo pausar la búsqueda.',
+    unsubscribeExpired: 'Eso ya no lo tengo pendiente. Si quieres darte de baja, dímelo otra vez.',
+    unsubscribeOwner: 'La cuenta del propietario no se da de baja desde aquí.',
+    unsubscribeFailed: 'No he podido darte de baja. No se ha borrado nada: vuelve a probar en un rato.',
     tapExpired: 'Eso ya no lo tengo a mano. Dime qué necesitas y lo miramos.',
     // "Ahora no" on a template.
     templateNotNow: 'Vale, sin problema. Aquí estoy cuando quieras.',

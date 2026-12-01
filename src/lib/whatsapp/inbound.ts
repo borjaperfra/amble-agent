@@ -15,6 +15,7 @@ import { linkBySender, saveLink, takeLinkCode, touchLink } from './link'
 import { awaitedReason, handleOfferTap, parseOfferPayload, pickFromDigest, sendDigest, sendDueOffers, settleAwaitedReason, showTeasedOffer } from './offers'
 import { templateTap } from './templates'
 import { answerPause, parsePausePayload, proposePause } from './pause'
+import { answerUnsubscribe, parseUnsubscribePayload, proposeUnsubscribe } from './unsubscribe'
 import { answerPreference, parsePreferencePayload, proposePreference } from './preferences'
 import { answerRuleAsk, parseRuleAskPayload } from './rule-asks'
 import { getMatch } from '../db/matching'
@@ -248,6 +249,12 @@ export async function handleFromPerson(candidate: CandidateRow, input: PersonMes
     await answerPause(candidate.id, pauseTap, reply)
     return
   }
+  const unsubscribeTap = parseUnsubscribePayload(interactiveId)
+  if (unsubscribeTap) {
+    logMessage(candidate.id, 'in', text)
+    await answerUnsubscribe(candidate.id, unsubscribeTap, reply)
+    return
+  }
   const profileTap = parseProfilePayload(interactiveId)
   if (profileTap) {
     logMessage(candidate.id, 'in', text)
@@ -406,6 +413,13 @@ async function answerWords(
   if (answer.action?.type === 'pause_search' || answer.action?.type === 'resume_search') {
     const pause = answer.action.type === 'pause_search'
     if (pause !== isSearchPaused(candidate.id)) buttons = proposePause(candidate.id, pause, answer.action.type === 'pause_search' ? answer.action.checkIn : null)
+  } else if (answer.action?.type === 'delete_account') {
+    // Leaving amble: proposed with its own buttons; the owner's account stays.
+    buttons = proposeUnsubscribe(candidate.id)
+    if (!buttons) {
+      await reply(w.unsubscribeOwner)
+      return
+    }
   } else if (answer.action?.type === 'set_name') {
     // A new name, or their language: proposed with its own buttons, and
     // only when it would change something.

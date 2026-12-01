@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server'
-import { deleteAccount, exportAccount } from '@/lib/account'
-import { closeApplicationsOf } from '@/lib/apply/browser'
+import { closeAccount, exportAccount } from '@/lib/account'
 import { currentCandidate, endSession } from '@/lib/auth/session'
 
 export const runtime = 'nodejs'
@@ -30,9 +29,8 @@ export async function POST(request: Request) {
   if (candidate.role === 'owner') return NextResponse.json({ error: 'owner' }, { status: 403 })
   const typed = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
   if (!candidate.email || typed !== candidate.email.toLowerCase()) return NextResponse.json({ error: 'email' }, { status: 400 })
-  // A form of theirs still open in a browser (in the cloud, with their answers) closes first.
-  await closeApplicationsOf(candidate.id)
-  deleteAccount(candidate.id)
+  // Leaving amble: the account goes, and they are told so on the chat and by email.
+  await closeAccount(candidate.id)
   await endSession()
   return NextResponse.json({ ok: true })
 }
