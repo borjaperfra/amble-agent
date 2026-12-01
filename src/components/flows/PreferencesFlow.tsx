@@ -20,7 +20,7 @@ const COUNTRIES = ['ES', 'PT', 'FR', 'IT', 'DE', 'NL', 'BE', 'IE', 'GB', 'CH', '
 const LANGUAGES = ['es', 'en', 'ca', 'eu', 'gl', 'pt', 'fr', 'it', 'de', 'nl', 'pl', 'sv', 'da', 'no', 'fi', 'ro', 'el', 'ar', 'zh', 'ja']
 const LEVELS: LanguageLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'native']
 
-function About({ about, hasPay, busy, onSave }: { about: RulesView['about']; hasPay: boolean; busy: boolean; onSave: (homeCountry: string, languages: { code: string; level: LanguageLevel }[], openTo: string[]) => void }) {
+function About({ about, hasPay, busy, onSave, onSalaryRequired }: { about: RulesView['about']; hasPay: boolean; busy: boolean; onSave: (homeCountry: string, languages: { code: string; level: LanguageLevel }[], openTo: string[]) => void; onSalaryRequired: (on: boolean) => void }) {
   const t = useT()
   const a = t.preferences.about
   const { locale } = useI18n()
@@ -132,6 +132,14 @@ function About({ about, hasPay, busy, onSave }: { about: RulesView['about']; has
         {about.floor && <p className={styles.hint}>{a.floorFrom}</p>}
       </div>
 
+      <div className={styles.aboutRow}>
+        <label className={styles.check} htmlFor="about-salary-required">
+          <input id="about-salary-required" type="checkbox" checked={about.salaryRequired} disabled={busy} onChange={(event) => onSalaryRequired(event.target.checked)} />
+          {a.salaryRequired}
+        </label>
+        <p className={styles.hint}>{a.salaryRequiredNote}</p>
+      </div>
+
       <button type="button" className="btn btn-quiet" disabled={busy || !changed} onClick={() => onSave(home, languages, usToo ? ['US'] : [])}>
         {a.save}
       </button>
@@ -224,6 +232,7 @@ export default function PreferencesFlow({ initial }: { initial: RulesView }) {
           hasPay={rules.rules.some((rule) => rule.group === 'pay' && !rule.stale)}
           busy={busy}
           onSave={(homeCountry, languages, openTo) => void act({ action: 'about', homeCountry, languages, openTo })}
+          onSalaryRequired={(on) => void act({ action: 'salary_required', on })}
         />
 
         <div className={styles.groups}>

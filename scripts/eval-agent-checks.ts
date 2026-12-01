@@ -33,6 +33,7 @@ export function base(today: string, appPages: AgentContext['appPages']): AgentCo
     pendingChange: null,
     searchPaused: false,
     searchPausedSince: null,
+    onlyOffersWithSalary: false,
     whatYouReadForThem: {
       rereadingWhatCameIn: false,
       readThisWeek: 412,

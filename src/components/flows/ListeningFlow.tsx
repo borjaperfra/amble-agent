@@ -141,6 +141,8 @@ function asideReason(reason: DiscardReason | null, t: Dictionary['listening']): 
       return t.weekReasons.aboveLevel
     case 'salary_estimate':
       return t.weekReasons.salaryEstimate
+    case 'salary_missing':
+      return t.weekReasons.salaryMissing
     case 'office_abroad':
       return t.weekReasons.officeAbroad
     case 'salary_floor':

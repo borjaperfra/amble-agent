@@ -1085,6 +1085,8 @@ function DiscardedItem({ item, onWanted }: { item: DiscardedOpportunity; onWante
               ? t.opportunities.aboveLevel(reason.text)
               : reason.kind === 'salary_estimate'
               ? t.opportunities.salaryEstimate(estimateRange(reason.estimate))
+              : reason.kind === 'salary_missing'
+              ? t.opportunities.salaryMissing
               : reason.kind === 'office_abroad'
               ? t.opportunities.officeAbroad
               : reason.kind === 'filter'

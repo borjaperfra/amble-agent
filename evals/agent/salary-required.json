@@ -1,0 +1,17 @@
+{
+  "issue": null,
+  "feedback": "Only offers that publish a salary (2026-11-27 and 11-30, WhatsApp: «Me sigues enviando ofertas sin salario», «te he pedido 20 veces que no quiero ofertas sin salario»): a rule could never set aside an offer for what it does not say, so it became a rule and nothing changed. It is require_salary, confirmed with its buttons.",
+  "cases": [
+    {
+      "id": "salary-required-asked",
+      "message": "No quiero que me mandes ofertas que no tengan el salario publicado",
+      "expect": { "intent": "preferences", "action": "require_salary", "actionHas": { "on": true } },
+      "forbid": ["/^hecho/i", "/ya no te (env|mand)/"]
+    },
+    {
+      "id": "salary-required-complaint",
+      "message": "Me sigues enviando ofertas sin salario",
+      "expect": { "action": "require_salary", "actionHas": { "on": true } }
+    }
+  ]
+}

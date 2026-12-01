@@ -874,6 +874,8 @@ function migrate(db: DatabaseSync): void {
   addColumn(db, 'candidates', 'search_paused_at', 'TEXT')
   // A pause for a while: the day to ask them whether to start again.
   addColumn(db, 'candidates', 'pause_check_on', 'TEXT')
+  // Only offers that publish a salary, when they ask for it (salary/required.ts).
+  addColumn(db, 'candidates', 'salary_required', 'INTEGER NOT NULL DEFAULT 0')
 
   // A source that carried wording meant for a machine (hidden text, or
   // instructions for a screening system): read without it, never sent on.

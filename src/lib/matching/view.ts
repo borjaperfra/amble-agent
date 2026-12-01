@@ -16,6 +16,7 @@ import { excludedCompanyIds } from '../db/excluded-companies'
 import { workplaceShown } from './workplace'
 import { storedRoleQuery } from './role-query'
 import { estimatesFor, payRank, shownEstimate, type ShownEstimate } from '../salary/estimate'
+import { salaryRequired } from '../salary/required'
 import { releaseDue } from './release'
 
 // A round of questions asks what the map shows under what is still unknown:
@@ -77,6 +78,8 @@ export type DiscardReason =
   | { kind: 'office_abroad'; places: string | null }
   // It publishes no salary, and what such roles pay is below their floor.
   | { kind: 'salary_estimate'; estimate: ShownEstimate }
+  // It publishes no salary, and they want only offers that publish one.
+  | { kind: 'salary_missing' }
   // The posting's text could not be read: judged on its title, never shown.
   | { kind: 'unread' }
   // None of their rules failed, but one could not be checked: why, in the assessor's words.
@@ -198,7 +201,7 @@ function droughtOf(candidateId: string, discarded: DiscardedOpportunity[]): Drou
     if (!reason) continue
     if (reason.kind === 'wrong_role' || reason.kind === 'below_level' || reason.kind === 'above_level') add('role')
     else if (reason.kind === 'remote_unconfirmed' || reason.kind === 'remote_elsewhere' || reason.kind === 'remote_countries' || reason.kind === 'office_elsewhere' || reason.kind === 'office_abroad') add('place')
-    else if (reason.kind === 'salary_floor' || reason.kind === 'salary_estimate') add('pay')
+    else if (reason.kind === 'salary_floor' || reason.kind === 'salary_estimate' || reason.kind === 'salary_missing') add('pay')
     else if (reason.kind === 'language') add('language')
     else if (reason.kind === 'unread') add('unread')
     else if (reason.kind === 'filter' || reason.kind === 'unverified') add('rule', reason.rule)
@@ -358,6 +361,7 @@ export function getOpportunitiesView(candidateId: string): OpportunitiesView {
   const estimates = estimatesFor(matches.map((match) => match.opportunity_id))
   const roleQuery = nearQuery
   const floor = roleQuery?.salaryFloor ?? null
+  const onlyWithSalary = salaryRequired(candidate.id)
 
   // A few at a time: what is not released yet waits, unless they answered
   // it or amble already sent it on WhatsApp.
@@ -390,6 +394,15 @@ export function getOpportunitiesView(candidateId: string): OpportunitiesView {
     const thisWeek = !stale && Date.parse(match.created_at) >= since
     if (thisWeek) read++
 
+    // Shown, but publishing no salary when they want only offers that publish
+    // one: set aside with that reason, unless they answered it or it was sent.
+    if (onlyWithSalary && match.verdict === 'show' && !salaryText(match) && !decision && !match.response && !sentOnWhatsapp.has(match.opportunity_id)) {
+      if (match.closed_at) continue
+      const reason: DiscardReason = { kind: 'salary_missing' }
+      discarded.push({ id: match.id, company: match.company_name, logo: logoOf(match), title: match.title, url: match.url, reasons: [reason], response, stale })
+      if (thisWeek) week.push({ id: match.id, company: match.company_name, title: match.title, status: 'aside', reason, at: match.created_at })
+      continue
+    }
     // Shown, but publishing no salary and estimated below their floor: set
     // aside with that reason, unless they already answered it (#20).
     const estimate = match.verdict === 'show' && !salaryText(match) ? shownEstimate(estimates.get(match.opportunity_id), floor) : null

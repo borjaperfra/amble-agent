@@ -11,6 +11,7 @@ import { untrusted, UNTRUSTED_RULE } from '../untrusted'
 import { logMessage } from './conversation'
 import { reachOf } from '../channel/reach'
 import { awaitingOf, setAwaiting, type ProfileChange } from './offers'
+import { salaryRequired, setSalaryRequired } from '../salary/required'
 
 // Their map and their account, changed on WhatsApp. What they tell about
 // their work is taken in as an interview answer is (the same extraction:
@@ -142,6 +143,11 @@ export function proposeLanguage(candidateId: string, locale: Locale): { title: s
   return candidateById(candidateId).locale === locale ? undefined : propose(candidateId, { type: 'language', locale })
 }
 
+// Only offers that publish a salary, or all again: only when it changes something.
+export function proposeSalaryRequired(candidateId: string, on: boolean): { title: string; payload: string }[] | undefined {
+  return salaryRequired(candidateId) === on ? undefined : propose(candidateId, { type: 'salary_required', on })
+}
+
 function propose(candidateId: string, change: ProfileChange): { title: string; payload: string }[] {
   const id = newId('prf').slice(4, 12)
   setAwaiting(candidateId, { kind: 'profile', id, change, until: new Date(Date.now() + HOURS_TO_ANSWER * 60 * 60 * 1000).toISOString() })
@@ -157,6 +163,7 @@ function propose(candidateId: string, change: ProfileChange): { title: string; p
 export function describeChange(change: ProfileChange): string {
   if (change.type === 'name') return `call them ${change.name}`
   if (change.type === 'language') return `talk to them in ${change.locale === 'es' ? 'Spanish' : 'English'}`
+  if (change.type === 'salary_required') return change.on ? 'show them only offers that publish a salary' : 'show them offers that publish no salary again'
   return 'take what their correction makes untrue off their map'
 }
 
@@ -186,6 +193,11 @@ export async function answerProfile(candidateId: string, tap: ProfileTap, reply:
   if (change.type === 'name') {
     setCandidateName(candidateId, change.name)
     await reply(w.nameSaved(change.name))
+    return
+  }
+  if (change.type === 'salary_required') {
+    setSalaryRequired(candidateId, change.on)
+    await reply(change.on ? w.salaryRequiredOn : w.salaryRequiredOff)
     return
   }
   if (change.type === 'language') {

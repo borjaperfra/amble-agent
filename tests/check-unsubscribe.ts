@@ -17,6 +17,8 @@ const db = getDb()
 const t = new Date().toISOString()
 db.prepare("INSERT INTO candidates (id, name, email, locale, created_at) VALUES ('c1', 'Nelo', 'nelo@example.invalid', 'es', ?), ('c2', 'Bea', 'bea@example.invalid', 'es', ?)").run(t, t)
 db.prepare("UPDATE candidates SET role = 'owner' WHERE id = 'c2'").run()
+db.prepare("INSERT INTO invitations (id, token, created_at, accepted_at) VALUES ('inv_w', 'tok_w', ?, ?)").run(t, t)
+db.prepare("INSERT INTO waitlist_invites (email, invitation_id, locale, created_at) VALUES ('nelo@example.invalid', 'inv_w', 'es', ?)").run(t)
 db.prepare("INSERT INTO whatsapp_links (candidate_id, phone, conversation_id, linked_at, last_inbound_at) VALUES ('c1', '+34600000001', 'conv1', ?, ?)").run(t, t)
 const w = dictionaries.es.whatsapp
 const said: string[] = []
@@ -46,6 +48,8 @@ void (async () => {
   assert.equal(exists('c1'), false)
   assert.equal(db.prepare("SELECT 1 FROM whatsapp_links WHERE candidate_id = 'c1'").get(), undefined)
   assert.equal(said.length, before)
+  assert.equal(db.prepare("SELECT 1 FROM waitlist_invites WHERE email = 'nelo@example.invalid'").get(), undefined)
+  assert.equal(db.prepare("SELECT 1 FROM invitations WHERE id = 'inv_w'").get(), undefined)
   assert.ok(exists('c2'))
   console.log('ok unsubscribe')
 })()

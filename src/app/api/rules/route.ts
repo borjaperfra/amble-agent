@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { failure, forCandidate } from '@/lib/auth/request'
 import { requestReread } from '@/lib/matching/run'
 import { addRule, changeRule, getRulesView, keepRule, removeRule, RuleError, setAbout } from '@/lib/pipeline/rules'
+import { setSalaryRequired } from '@/lib/salary/required'
 
 export const runtime = 'nodejs'
 
@@ -11,6 +12,7 @@ export const runtime = 'nodejs'
 // POST { action: 'keep', id }           -> a proposal accepted, or a stale rule still holding
 // POST { action: 'add', group, text }   -> group: never | pay | weighs | notFor
 // POST { action: 'about', homeCountry, languages: [{ code, level }] } -> where they live, what they work in
+// POST { action: 'salary_required', on }  -> only offers that publish a salary (nothing is read again)
 
 export async function GET(request: Request) {
   return forCandidate(request, (candidate) => NextResponse.json(getRulesView(candidate.id)))
@@ -21,6 +23,11 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>
     const id = String(body.id ?? '')
     const text = typeof body.text === 'string' ? body.text : ''
+    // Applied on what each offer publishes: nothing to read again.
+    if (body.action === 'salary_required') {
+      setSalaryRequired(candidate.id, body.on === true)
+      return NextResponse.json(getRulesView(candidate.id))
+    }
     try {
       switch (body.action) {
         case 'change':
