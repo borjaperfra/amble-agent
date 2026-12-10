@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { checkPassAlerts, checkWhatsAppStatus } from './admin/alerts'
+import { CLOSING_SEND_AT, sendClosingNotices } from './admin/closing'
 import { backupToday } from './db/backup'
 import { DATA_DIRECTORY, getDb } from './db/db'
 import { pruneEarlierMatches } from './matching/prune'
@@ -71,6 +72,8 @@ const STATE_PATH = path.join(DATA_DIRECTORY, 'schedule-state.json')
 interface ScheduleState {
   passes: Record<string, { startedAt: string; finishedAt?: string }>
   roundDay?: string
+  // The closing notice (src/lib/admin/closing.ts), once.
+  closingDoneAt?: string
 }
 
 function readState(): ScheduleState {
@@ -226,6 +229,8 @@ function safely(what: string, work: () => unknown): void {
   }
 }
 
+let closingRunning = false
+
 declare global {
   var __ambleSchedule: NodeJS.Timeout | undefined
 }
@@ -280,6 +285,20 @@ export function startListeningSchedule(): void {
           await round()
             .then((stats) => log(day, `${name}: ${JSON.stringify(stats)}`))
             .catch((error) => log(day, `${name} failed: ${error instanceof Error ? error.message : String(error)}`))
+        }
+      })
+    }
+    // amble closes: the notice goes once, at its hour. What it sent is kept
+    // in closing_notices, so a restart in the middle only sends the rest.
+    if (!state.closingDoneAt && !closingRunning && now.getTime() >= Date.parse(CLOSING_SEND_AT)) {
+      closingRunning = true
+      safely('closing notice', async () => {
+        try {
+          const result = await sendClosingNotices()
+          log(day, `closing notice: ${JSON.stringify(result)}`)
+          writeState((next) => void (next.closingDoneAt = new Date().toISOString()))
+        } finally {
+          closingRunning = false
         }
       })
     }

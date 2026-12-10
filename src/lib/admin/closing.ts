@@ -12,6 +12,10 @@ import { listWaitlist } from './waitlist'
 // who connected one. Each one sent is written down (closing_notices), so the
 // owner can send again after a failure and only what failed goes out.
 
+// When the server sends it on its own (src/lib/schedule.ts): the morning
+// after the owner approved it, before the 08:00 pass has offers to send.
+export const CLOSING_SEND_AT = '2026-12-11T08:00:00+01:00'
+
 export const CLOSING_DATE: Record<Locale, string> = { es: '31 de diciembre', en: '31 December' }
 
 const FROM = process.env.AMBLE_EMAIL_FROM ?? 'amble <hola@amble.fyi>'
